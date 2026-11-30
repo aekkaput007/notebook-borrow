@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { X, CheckCircle2, AlertCircle, Laptop, Clock, User, Building, Phone, Calendar, FileText, Download } from 'lucide-react';
+import { X, CheckCircle2, AlertCircle, Laptop, Clock, User, Building, Phone, Calendar, FileText, Download, Lock } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { api } from '../utils/api';
 
-export default function ReturnModal({ isOpen, onClose, initialDeviceNumber = '', onReturnSuccess }) {
+export default function ReturnModal({ isOpen, onClose, initialDeviceNumber = '', onReturnSuccess, adminUser, onOpenLogin }) {
   const [deviceNumber, setDeviceNumber] = useState('');
   const [notebookInfo, setNotebookInfo] = useState(null);
   const [activeBorrow, setActiveBorrow] = useState(null);
@@ -58,6 +58,12 @@ export default function ReturnModal({ isOpen, onClose, initialDeviceNumber = '',
 
   const handleReturn = async (e) => {
     e.preventDefault();
+    if (!adminUser) {
+      setSubmitError('การกดรับคืนเครื่องต้องใช้สิทธิ์ผู้ดูแลระบบ (Admin) เท่านั้น');
+      onOpenLogin && onOpenLogin();
+      return;
+    }
+
     if (!notebookInfo || !activeBorrow) {
       setSubmitError('ไม่พบรายการยืมที่ต้องคืนสำหรับเครื่องนี้');
       return;
@@ -117,6 +123,33 @@ export default function ReturnModal({ isOpen, onClose, initialDeviceNumber = '',
             <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-sm flex items-center gap-2">
               <AlertCircle className="w-5 h-5 shrink-0 text-rose-500" />
               <span>{submitError}</span>
+            </div>
+          )}
+
+          {/* Admin Permission Status Banner */}
+          {!adminUser ? (
+            <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 text-xs flex items-center justify-between gap-3 shadow-2xs">
+              <div className="flex items-center gap-2">
+                <Lock className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>การกดรับคืนเครื่องต้องใช้สิทธิ์ <strong>Admin</strong> เท่านั้น</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenLogin && onOpenLogin()}
+                className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg text-xs transition cursor-pointer shrink-0 shadow-2xs"
+              >
+                เข้าสู่ระบบ Admin
+              </button>
+            </div>
+          ) : (
+            <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <span>ผู้ตรวจรับคืน (Admin): <strong>{adminUser.full_name}</strong></span>
+              </div>
+              <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">
+                มีสิทธิ์รับคืน
+              </span>
             </div>
           )}
 
@@ -261,15 +294,21 @@ export default function ReturnModal({ isOpen, onClose, initialDeviceNumber = '',
             </button>
             <button
               type="submit"
-              disabled={submitting || !activeBorrow}
+              disabled={submitting || !activeBorrow || !adminUser}
               className={`px-6 py-2.5 rounded-xl text-sm font-medium text-white shadow-md flex items-center gap-2 transition ${
-                activeBorrow
-                  ? 'bg-emerald-600 hover:bg-emerald-700 hover:shadow-emerald-200'
+                activeBorrow && adminUser
+                  ? 'bg-emerald-600 hover:bg-emerald-700 hover:shadow-emerald-200 cursor-pointer'
                   : 'bg-slate-400 cursor-not-allowed'
               }`}
             >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>{submitting ? 'กำลังบันทึก...' : 'ยืนยันการรับคืนเครื่อง'}</span>
+              {adminUser ? <CheckCircle2 className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+              <span>
+                {submitting
+                  ? 'กำลังบันทึก...'
+                  : !adminUser
+                  ? 'ต้องใช้สิทธิ์ Admin ในการรับคืน'
+                  : 'ยืนยันการรับคืนเครื่อง'}
+              </span>
             </button>
           </div>
         </form>

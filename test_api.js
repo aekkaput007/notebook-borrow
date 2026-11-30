@@ -72,10 +72,18 @@ async function runTests() {
   const res05 = await request('GET', '/api/notebooks/05');
   console.log('Status of 05:', res05.body.data.status, 'Borrower:', res05.body.activeBorrow?.borrower_name);
 
-  console.log('--- TEST 5: POST /api/return (Return Notebook 05) ---');
+  console.log('--- TEST 5A: POST /api/return without Admin Auth (Should Fail 403) ---');
+  const returnFailRes = await request('POST', '/api/return', {
+    device_number: '05',
+    notes: 'พยายามคืนโดยไม่มีสิทธิ์ admin'
+  });
+  console.log('Without Admin response:', returnFailRes.status, returnFailRes.body.message);
+
+  console.log('--- TEST 5B: POST /api/return with Admin Auth (Should Succeed) ---');
   const returnRes = await request('POST', '/api/return', {
     device_number: '05',
-    notes: 'ส่งคืนเรียบร้อย เครื่องและอุปกรณ์พร้อมสายชาร์จครบ'
+    notes: 'ส่งคืนเรียบร้อย เครื่องและอุปกรณ์พร้อมสายชาร์จครบ',
+    admin_username: 'admin'
   });
   console.log('Return result:', returnRes.body.success, returnRes.body.message);
 

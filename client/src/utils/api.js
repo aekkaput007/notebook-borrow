@@ -50,9 +50,19 @@ export const api = {
     });
   },
   returnNotebook: (data) => {
+    let admin_username = data.admin_username;
+    if (!admin_username) {
+      try {
+        const saved = localStorage.getItem('notebook_admin_user');
+        if (saved) {
+          const user = JSON.parse(saved);
+          admin_username = user.username;
+        }
+      } catch {}
+    }
     return request('/return', {
       method: 'POST',
-      body: JSON.stringify(data)
+      body: JSON.stringify({ ...data, admin_username })
     });
   },
 

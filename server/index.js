@@ -256,10 +256,25 @@ app.post('/api/borrow', (req, res) => {
   }
 });
 
-// Return a notebook
+// Return a notebook (Requires Admin)
 app.post('/api/return', (req, res) => {
   try {
-    const { device_number, record_id, notes } = req.body;
+    const { device_number, record_id, notes, admin_username } = req.body;
+
+    if (!admin_username) {
+      return res.status(403).json({
+        success: false,
+        message: 'การกดรับคืนเครื่องต้องใช้สิทธิ์ผู้ดูแลระบบ (Admin) เท่านั้น กรุณาเข้าสู่ระบบ'
+      });
+    }
+
+    const admin = get('SELECT id, username, full_name FROM admin_users WHERE username = ?', [admin_username.trim()]);
+    if (!admin) {
+      return res.status(403).json({
+        success: false,
+        message: 'ไม่พบสิทธิ์ผู้ดูแลระบบ กรุณาเข้าสู่ระบบใหม่อีกครั้ง'
+      });
+    }
 
     let record = null;
     if (record_id) {
@@ -273,8 +288,12 @@ app.post('/api/return', (req, res) => {
       return res.status(404).json({ success: false, message: 'ไม่พบรายการยืมที่ยังไม่ได้คืนสำหรับเครื่องนี้' });
     }
 
-    // 1. Update borrow record
-    const returnNotes = notes ? (record.notes ? `${record.notes} | บันทึกการคืน: ${notes}` : `บันทึกการคืน: ${notes}`) : record.notes;
+    // 1. Update borrow record with admin name
+    const adminStamp = `รับคืนโดย Admin: ${admin.full_name}`;
+    const returnNotes = notes
+      ? (record.notes ? `${record.notes} | ${adminStamp} (${notes})` : `${adminStamp} (${notes})`)
+      : (record.notes ? `${record.notes} | ${adminStamp}` : adminStamp);
+
     run(
       `UPDATE borrow_records SET 
         actual_return_date = datetime('now', 'localtime'),
@@ -293,7 +312,7 @@ app.post('/api/return', (req, res) => {
     const updatedRecord = get('SELECT * FROM borrow_records WHERE id = ?', [record.id]);
     res.json({
       success: true,
-      message: `รับคืนโน้ตบุ๊กหมายเลข ${record.device_number} (${record.serial_number}) เรียบร้อยแล้ว`,
+      message: `รับคืนโน้ตบุ๊กหมายเลข ${record.device_number} (${record.serial_number}) เรียบร้อยแล้ว (ดำเนินการโดย ${admin.full_name})`,
       data: enrichRecord(updatedRecord)
     });
   } catch (error) {

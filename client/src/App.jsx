@@ -71,6 +71,10 @@ export default function App() {
   };
 
   const handleDeviceSelectForReturn = (devNum = '01') => {
+    if (!adminUser) {
+      setIsLoginOpen(true);
+      return;
+    }
     const padded = String(devNum).padStart(2, '0');
     setActiveDeviceNumber(padded);
     setIsReturnOpen(true);
@@ -84,7 +88,11 @@ export default function App() {
       const res = await api.getNotebookByIdentifier(scannedCode);
       const nb = res.data;
       if (nb.status === 'borrowed') {
-        // If borrowed, open return modal
+        // If borrowed, open return modal (requires admin)
+        if (!adminUser) {
+          setIsLoginOpen(true);
+          return;
+        }
         handleDeviceSelectForReturn(nb.device_number);
       } else {
         // If available, open borrow modal
@@ -202,6 +210,8 @@ export default function App() {
         onClose={() => setIsReturnOpen(false)}
         initialDeviceNumber={activeDeviceNumber}
         onReturnSuccess={() => loadData()}
+        adminUser={adminUser}
+        onOpenLogin={() => setIsLoginOpen(true)}
       />
 
       <StickerPrintModal

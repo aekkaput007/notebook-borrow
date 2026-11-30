@@ -8,7 +8,8 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '15mb' }));
+app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
 // Initialize DB before handling requests
 initDB().then(() => {
@@ -188,12 +189,19 @@ app.delete('/api/notebooks/:id', (req, res) => {
 // Borrow a notebook
 app.post('/api/borrow', (req, res) => {
   try {
-    const { device_number, borrower_name, department, phone_number, expected_return_date, purpose, notes } = req.body;
+    const { device_number, borrower_name, department, phone_number, expected_return_date, purpose, notes, attachment_image } = req.body;
 
     if (!device_number || !borrower_name || !department || !phone_number || !expected_return_date) {
       return res.status(400).json({
         success: false,
         message: 'กรุณากรอกข้อมูลให้ครบถ้วน: หมายเลขเครื่อง, ชื่อผู้ยืม, แผนก/หน่วยงาน, เบอร์โทร และกำหนดวันคืน'
+      });
+    }
+
+    if (!attachment_image) {
+      return res.status(400).json({
+        success: false,
+        message: 'กรุณาถ่ายภาพหรือแนบภาพใบแนบบันทึกข้อความก่อนยืนยันการยืม'
       });
     }
 
@@ -215,8 +223,8 @@ app.post('/api/borrow', (req, res) => {
     // 1. Insert record
     const result = run(
       `INSERT INTO borrow_records 
-      (notebook_id, device_number, serial_number, borrower_name, department, phone_number, expected_return_date, purpose, notes, status)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'borrowed')`,
+      (notebook_id, device_number, serial_number, borrower_name, department, phone_number, expected_return_date, purpose, notes, attachment_image, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'borrowed')`,
       [
         notebook.id,
         notebook.device_number,
@@ -226,7 +234,8 @@ app.post('/api/borrow', (req, res) => {
         phone_number.trim(),
         expected_return_date,
         purpose || '',
-        notes || ''
+        notes || '',
+        attachment_image,
       ]
     );
 

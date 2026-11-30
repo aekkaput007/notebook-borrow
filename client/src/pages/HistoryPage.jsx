@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { History, Search, Filter, FileSpreadsheet, Download, RefreshCw, Calendar, CheckCircle2, Clock, AlertTriangle, Phone, Building, User } from 'lucide-react';
+import { History, Search, Filter, FileSpreadsheet, Download, RefreshCw, Calendar, CheckCircle2, Clock, AlertTriangle, Phone, Building, User, FileText, Lock, Eye, X, Image as ImageIcon } from 'lucide-react';
 import { api } from '../utils/api';
 import { exportRecordsToExcel, exportRecordsToCSV } from '../utils/exportExcel';
 
-export default function HistoryPage({ onOpenReturn }) {
+export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [selectedAttachment, setSelectedAttachment] = useState(null);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -185,6 +186,7 @@ export default function HistoryPage({ onOpenReturn }) {
                   <th className="px-4 py-3.5">วันที่คืนจริง</th>
                   <th className="px-4 py-3.5">สถานะ</th>
                   <th className="px-4 py-3.5">วัตถุประสงค์</th>
+                  <th className="px-4 py-3.5 text-center">ใบแนบข้อความ</th>
                   <th className="px-4 py-3.5 text-right">การจัดการ</th>
                 </tr>
               </thead>
@@ -244,6 +246,31 @@ export default function HistoryPage({ onOpenReturn }) {
                     <td className="px-4 py-3 text-slate-500 max-w-[150px] truncate" title={r.purpose}>
                       {r.purpose || '-'}
                     </td>
+                    <td className="px-4 py-3 text-center whitespace-nowrap">
+                      {r.attachment_image ? (
+                        adminUser ? (
+                          <button
+                            onClick={() => setSelectedAttachment(r)}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-[11px] font-semibold transition cursor-pointer shadow-2xs"
+                            title="คลิกเพื่อดูใบแนบบันทึกข้อความ"
+                          >
+                            <FileText className="w-3.5 h-3.5 text-indigo-600" />
+                            <span>ดูใบแนบ</span>
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => onOpenLogin && onOpenLogin()}
+                            className="inline-flex items-center gap-1 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 rounded-lg text-[11px] font-medium transition cursor-pointer"
+                            title="เข้าสู่ระบบ Admin เพื่อดูใบแนบเอกสาร"
+                          >
+                            <Lock className="w-3 h-3 text-slate-400" />
+                            <span>เฉพาะ Admin</span>
+                          </button>
+                        )
+                      ) : (
+                        <span className="text-slate-300">-</span>
+                      )}
+                    </td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">
                       {r.status === 'borrowed' && (
                         <button
@@ -267,6 +294,68 @@ export default function HistoryPage({ onOpenReturn }) {
           </div>
         )}
       </div>
+
+      {/* Attachment Image Viewer Modal */}
+      {selectedAttachment && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+          <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            {/* Header */}
+            <div className="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 bg-indigo-500/20 text-indigo-400 rounded-lg">
+                  <FileText className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold">
+                    ใบแนบบันทึกข้อความ (เครื่อง #{selectedAttachment.device_number})
+                  </h4>
+                  <p className="text-[11px] text-slate-400">
+                    ผู้ยืม: {selectedAttachment.borrower_name} ({selectedAttachment.department}) • วันที่ยืม: {selectedAttachment.borrow_date || '-'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <a
+                  href={selectedAttachment.attachment_image}
+                  download={`memo-notebook-${selectedAttachment.device_number}-${selectedAttachment.borrower_name}.jpg`}
+                  className="px-2.5 py-1 bg-white/10 hover:bg-white/20 text-white text-xs rounded-lg flex items-center gap-1 transition"
+                  title="ดาวน์โหลดภาพต้นฉบับ"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>ดาวน์โหลด</span>
+                </a>
+                <button
+                  onClick={() => setSelectedAttachment(null)}
+                  className="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Image Content */}
+            <div className="p-4 bg-slate-950 flex-1 overflow-auto flex items-center justify-center min-h-[300px]">
+              <img
+                src={selectedAttachment.attachment_image}
+                alt={`ใบแนบข้อความ ${selectedAttachment.borrower_name}`}
+                className="max-h-[70vh] w-auto max-w-full rounded-lg shadow-lg object-contain"
+              />
+            </div>
+
+            {/* Footer */}
+            <div className="px-5 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+              <span>Serial: <strong className="font-mono text-slate-700">{selectedAttachment.serial_number}</strong></span>
+              <button
+                onClick={() => setSelectedAttachment(null)}
+                className="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-medium transition cursor-pointer"
+              >
+                ปิดหน้าต่าง
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

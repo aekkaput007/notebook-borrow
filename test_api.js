@@ -45,14 +45,26 @@ async function runTests() {
   const res2 = await request('GET', '/api/notebooks/01');
   console.log('Status:', res2.status, 'Device:', res2.body.data.device_number, 'Serial:', res2.body.data.serial_number);
 
-  console.log('--- TEST 3: POST /api/borrow (Borrow Notebook 05) ---');
-  const borrowRes = await request('POST', '/api/borrow', {
+  console.log('--- TEST 3A: POST /api/borrow without attachment (Should Fail) ---');
+  const borrowFailRes = await request('POST', '/api/borrow', {
     device_number: '05',
     borrower_name: 'กิตติศักดิ์ พัฒนกิจ',
     department: 'ฝ่ายไอทีและระบบเครือข่าย',
     phone_number: '082-111-2222',
     expected_return_date: '2026-11-20',
     purpose: 'ทดสอบระบบเครือข่ายภายนอก'
+  });
+  console.log('Without attachment response:', borrowFailRes.status, borrowFailRes.body.message);
+
+  console.log('--- TEST 3B: POST /api/borrow with attachment (Should Succeed) ---');
+  const borrowRes = await request('POST', '/api/borrow', {
+    device_number: '05',
+    borrower_name: 'กิตติศักดิ์ พัฒนกิจ',
+    department: 'ฝ่ายไอทีและระบบเครือข่าย',
+    phone_number: '082-111-2222',
+    expected_return_date: '2026-11-20',
+    purpose: 'ทดสอบระบบเครือข่ายภายนอก',
+    attachment_image: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP...'
   });
   console.log('Borrow result:', borrowRes.body.success, borrowRes.body.message);
 

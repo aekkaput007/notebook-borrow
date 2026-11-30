@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { X, Laptop, User, Building, Phone, Calendar, CheckCircle2, AlertTriangle, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { X, Laptop, User, Building, Phone, Calendar, CheckCircle2, AlertTriangle, Sparkles, Camera, RefreshCw, Trash2, FileText, Image as ImageIcon } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { api } from '../utils/api';
 
@@ -19,6 +19,11 @@ export default function BorrowModal({ isOpen, onClose, initialDeviceNumber = '',
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
+  // Attachment Image
+  const [attachmentImage, setAttachmentImage] = useState(null);
+  const [compressing, setCompressing] = useState(false);
+  const fileInputRef = useRef(null);
+
   // Pre-set default expected return date to 3 days ahead
   useEffect(() => {
     if (isOpen) {
@@ -27,6 +32,8 @@ export default function BorrowModal({ isOpen, onClose, initialDeviceNumber = '',
       setExpectedReturnDate(targetDate.toISOString().split('T')[0]);
       setSubmitError('');
       setInfoError('');
+      setAttachmentImage(null);
+      setCompressing(false);
 
       if (initialDeviceNumber) {
         setDeviceNumber(initialDeviceNumber);
@@ -37,6 +44,60 @@ export default function BorrowModal({ isOpen, onClose, initialDeviceNumber = '',
       }
     }
   }, [isOpen, initialDeviceNumber]);
+
+  // Handle camera capture and compress image
+  const handleImageCapture = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    setCompressing(true);
+    setSubmitError('');
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 1280;
+        const MAX_HEIGHT = 1280;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width = Math.round((width * MAX_HEIGHT) / height);
+            height = MAX_HEIGHT;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // Compress to JPEG with 0.82 quality for crisp text + lightweight file
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        setAttachmentImage(compressedDataUrl);
+        setCompressing(false);
+      };
+      img.onerror = () => {
+        setSubmitError('ไม่สามารถประมวลผลไฟล์ภาพได้ กรุณาลองใหม่อีกครั้ง');
+        setCompressing(false);
+      };
+      img.src = event.target.result;
+    };
+    reader.onerror = () => {
+      setSubmitError('เกิดข้อผิดพลาดในการอ่านไฟล์ภาพ');
+      setCompressing(false);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
 
   // Lookup notebook whenever deviceNumber changes
   const lookupNotebook = async (num) => {
@@ -85,6 +146,11 @@ export default function BorrowModal({ isOpen, onClose, initialDeviceNumber = '',
       return;
     }
 
+    if (!attachmentImage) {
+      setSubmitError('กรุณาถ่ายภาพใบแนบบันทึกข้อความก่อนยืนยันการยืม (จำเป็น)');
+      return;
+    }
+
     setSubmitting(true);
     setSubmitError('');
 
@@ -96,7 +162,8 @@ export default function BorrowModal({ isOpen, onClose, initialDeviceNumber = '',
         phone_number: phoneNumber.trim(),
         expected_return_date: expectedReturnDate,
         purpose: purpose.trim(),
-        notes: notes.trim()
+        notes: notes.trim(),
+        attachment_image: attachmentImage
       });
 
       // Celebration effect!
@@ -112,6 +179,7 @@ export default function BorrowModal({ isOpen, onClose, initialDeviceNumber = '',
       setPhoneNumber('');
       setPurpose('');
       setNotes('');
+      setAttachmentImage(null);
       onBorrowSuccess && onBorrowSuccess(res.data);
       onClose();
     } catch (err) {
@@ -323,6 +391,100 @@ export default function BorrowModal({ isOpen, onClose, initialDeviceNumber = '',
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
               />
             </div>
+          </div>
+
+          {/* Section 3: Attachment Memo (ภาพถ่ายใบแนบบันทึกข้อความ) */}
+          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                <Camera className="w-4 h-4 text-indigo-600" />
+                <span>ภาพถ่ายใบแนบบันทึกข้อความ</span>
+                <span className="text-rose-500 font-bold">*</span>
+              </label>
+              {attachmentImage && (
+                <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  ถ่ายภาพเรียบร้อย
+                </span>
+              )}
+            </div>
+
+            <p className="text-xs text-slate-500">
+              กรุณาถ่ายภาพเอกสารบันทึกข้อความขออนุมัติยืม เพื่อใช้เป็นหลักฐานประกอบการยืมเครื่อง
+            </p>
+
+            {/* Hidden native camera/file input */}
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              ref={fileInputRef}
+              onChange={handleImageCapture}
+              className="hidden"
+            />
+
+            {!attachmentImage ? (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current && fileInputRef.current.click()}
+                disabled={compressing}
+                className="w-full border-2 border-dashed border-indigo-300 hover:border-indigo-500 bg-white hover:bg-indigo-50/50 rounded-xl p-5 text-center transition group flex flex-col items-center justify-center gap-2 cursor-pointer shadow-2xs"
+              >
+                <div className="w-12 h-12 rounded-full bg-indigo-100 group-hover:bg-indigo-600 group-hover:text-white text-indigo-600 flex items-center justify-center transition shadow-xs">
+                  <Camera className="w-6 h-6 transition-transform group-hover:scale-110" />
+                </div>
+                <div>
+                  <div className="text-sm font-bold text-indigo-900 group-hover:text-indigo-950">
+                    {compressing ? 'กำลังประมวลผลรูปภาพ...' : 'กดเพื่อเปิดกล้องถ่ายภาพใบแนบ'}
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">
+                    (บนมือถือจะเปิดกล้องถ่ายภาพทันที / บนคอมพิวเตอร์สามารถเลือกไฟล์รูปภาพได้)
+                  </div>
+                </div>
+              </button>
+            ) : (
+              <div className="relative rounded-xl border border-emerald-200 bg-white overflow-hidden p-3 shadow-2xs">
+                <div className="flex items-center gap-3">
+                  <div className="relative w-20 h-20 shrink-0 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 group">
+                    <img
+                      src={attachmentImage}
+                      alt="พรีวิวใบแนบบันทึกข้อความ"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      <span>แนบภาพใบแนบเรียบร้อยแล้ว</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      ภาพจะถูกจัดเก็บในระบบอย่างปลอดภัย เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่สามารถตรวจสอบเอกสารได้
+                    </p>
+
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current && fileInputRef.current.click()}
+                        className="px-2.5 py-1 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 flex items-center gap-1 transition cursor-pointer"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        <span>ถ่ายใหม่</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setAttachmentImage(null)}
+                        className="px-2.5 py-1 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg border border-rose-200 flex items-center gap-1 transition cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>ลบรูป</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Action Buttons */}

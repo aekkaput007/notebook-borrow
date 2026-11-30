@@ -149,6 +149,8 @@ export default function App() {
                 onNavigateTab={(tab) => setCurrentTab(tab)}
                 onOpenStickerPrint={() => setIsStickerPrintOpen(true)}
                 onOpenReturn={(devNum) => handleDeviceSelectForReturn(devNum)}
+                adminUser={adminUser}
+                onOpenLogin={() => setIsLoginOpen(true)}
               />
             )}
 
@@ -165,6 +167,8 @@ export default function App() {
             {currentTab === 'history' && (
               <HistoryPage
                 onOpenReturn={(devNum) => handleDeviceSelectForReturn(devNum)}
+                adminUser={adminUser}
+                onOpenLogin={() => setIsLoginOpen(true)}
               />
             )}
           </>

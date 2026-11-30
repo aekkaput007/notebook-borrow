@@ -44,6 +44,7 @@ async function initDB() {
       status TEXT DEFAULT 'borrowed', -- 'borrowed', 'returned', 'overdue'
       purpose TEXT DEFAULT '',
       notes TEXT DEFAULT '',
+      attachment_image TEXT DEFAULT NULL,
       FOREIGN KEY (notebook_id) REFERENCES notebooks (id)
     );
 
@@ -54,6 +55,17 @@ async function initDB() {
       full_name TEXT DEFAULT 'Administrator'
     );
   `);
+
+  // Migration: ensure attachment_image column exists in existing DB
+  try {
+    const tableInfo = db.exec("PRAGMA table_info(borrow_records)");
+    const cols = tableInfo[0] ? tableInfo[0].values.map(v => v[1]) : [];
+    if (!cols.includes('attachment_image')) {
+      db.run("ALTER TABLE borrow_records ADD COLUMN attachment_image TEXT DEFAULT NULL");
+    }
+  } catch (e) {
+    console.warn("Migration warning:", e.message);
+  }
 
   saveDB();
   return db;

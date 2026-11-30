@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, CheckCircle2, AlertCircle, Laptop, Clock, User, Building, Phone, Calendar } from 'lucide-react';
+import { X, CheckCircle2, AlertCircle, Laptop, Clock, User, Building, Phone, Calendar, FileText, Download } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { api } from '../utils/api';
 
@@ -12,6 +12,7 @@ export default function ReturnModal({ isOpen, onClose, initialDeviceNumber = '',
   const [returnNotes, setReturnNotes] = useState('สภาพตัวเครื่องปกติ อุปกรณ์ครบถ้วน');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [showAttachmentPreview, setShowAttachmentPreview] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -215,6 +216,22 @@ export default function ReturnModal({ isOpen, onClose, initialDeviceNumber = '',
                     {activeBorrow.expected_return_date}
                   </span>
                 </div>
+
+                {activeBorrow.attachment_image && (
+                  <div className="col-span-2 pt-2 border-t border-indigo-100 flex items-center justify-between">
+                    <span className="text-[11px] text-slate-600 flex items-center gap-1">
+                      <FileText className="w-3.5 h-3.5 text-indigo-600" />
+                      มีภาพถ่ายใบแนบบันทึกข้อความ
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowAttachmentPreview(true)}
+                      className="text-[11px] text-indigo-700 bg-white border border-indigo-200 hover:bg-indigo-50 px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer"
+                    >
+                      ดูใบแนบ
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -257,6 +274,45 @@ export default function ReturnModal({ isOpen, onClose, initialDeviceNumber = '',
           </div>
         </form>
       </div>
+
+      {/* Attachment Image Preview Modal */}
+      {showAttachmentPreview && activeBorrow && activeBorrow.attachment_image && (
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+          <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="bg-slate-900 text-white px-5 py-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <FileText className="w-4 h-4 text-indigo-400" />
+                <span className="text-sm font-bold">
+                  ใบแนบบันทึกข้อความ (เครื่อง #{activeBorrow.device_number})
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAttachmentPreview(false)}
+                className="p-1 text-slate-400 hover:text-white rounded-lg transition cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 bg-slate-950 flex-1 overflow-auto flex items-center justify-center">
+              <img
+                src={activeBorrow.attachment_image}
+                alt="ใบแนบบันทึกข้อความ"
+                className="max-h-[60vh] w-auto max-w-full rounded-lg object-contain"
+              />
+            </div>
+            <div className="p-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowAttachmentPreview(false)}
+                className="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold transition cursor-pointer"
+              >
+                ปิด
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

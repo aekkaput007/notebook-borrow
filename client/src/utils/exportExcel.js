@@ -22,6 +22,7 @@ export function exportRecordsToExcel(records, filename = 'รายงานก�
       'วันที่ยืม': r.borrow_date,
       'กำหนดวันคืน': r.expected_return_date,
       'วันที่คืนจริง': r.actual_return_date || '-',
+      'ผู้ส่งคืนเครื่อง': r.returned_by || '-',
       'สถานะ': statusTh,
       'วัตถุประสงค์': r.purpose || '-',
       'หมายเหตุ': r.notes || '-'
@@ -41,6 +42,7 @@ export function exportRecordsToExcel(records, filename = 'รายงานก�
     { wch: 20 }, // วันที่ยืม
     { wch: 15 }, // กำหนดวันคืน
     { wch: 20 }, // วันที่คืนจริง
+    { wch: 22 }, // ผู้ส่งคืนเครื่อง
     { wch: 18 }, // สถานะ
     { wch: 25 }, // วัตถุประสงค์
     { wch: 30 }, // หมายเหตุ
@@ -69,6 +71,7 @@ export function exportRecordsToCSV(records, filename = 'รายงานกา
     'วันที่ยืม': r.borrow_date,
     'กำหนดวันคืน': r.expected_return_date,
     'วันที่คืนจริง': r.actual_return_date || '-',
+    'ผู้ส่งคืนเครื่อง': r.returned_by || '-',
     'สถานะ': r.is_overdue ? 'เกินกำหนดคืน' : (r.status === 'returned' ? 'คืนแล้ว' : 'กำลังยืม'),
     'วัตถุประสงค์': r.purpose || '-',
     'หมายเหตุ': r.notes || '-'

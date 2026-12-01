@@ -256,10 +256,10 @@ app.post('/api/borrow', (req, res) => {
   }
 });
 
-// Return a notebook (Requires Admin)
+// Return a notebook (Requires Admin + Returner Signature)
 app.post('/api/return', (req, res) => {
   try {
-    const { device_number, record_id, notes, admin_username } = req.body;
+    const { device_number, record_id, notes, admin_username, returned_by, return_signature } = req.body;
 
     if (!admin_username) {
       return res.status(403).json({
@@ -276,6 +276,20 @@ app.post('/api/return', (req, res) => {
       });
     }
 
+    if (!returned_by || !String(returned_by).trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'กรุณาระบุชื่อ-นามสกุลผู้ส่งคืนเครื่อง'
+      });
+    }
+
+    if (!return_signature || !String(return_signature).startsWith('data:image/')) {
+      return res.status(400).json({
+        success: false,
+        message: 'กรุณาให้ผู้ส่งคืนเซ็นชื่อก่อนยืนยันการรับคืนเครื่อง'
+      });
+    }
+
     let record = null;
     if (record_id) {
       record = get('SELECT * FROM borrow_records WHERE id = ? AND status = "borrowed"', [record_id]);
@@ -288,8 +302,9 @@ app.post('/api/return', (req, res) => {
       return res.status(404).json({ success: false, message: 'ไม่พบรายการยืมที่ยังไม่ได้คืนสำหรับเครื่องนี้' });
     }
 
-    // 1. Update borrow record with admin name
-    const adminStamp = `รับคืนโดย Admin: ${admin.full_name}`;
+    // 1. Update borrow record with admin name, returner name, and signature
+    const cleanReturnedBy = String(returned_by).trim();
+    const adminStamp = `รับคืนโดย Admin: ${admin.full_name} (ผู้ส่งคืน: ${cleanReturnedBy})`;
     const returnNotes = notes
       ? (record.notes ? `${record.notes} | ${adminStamp} (${notes})` : `${adminStamp} (${notes})`)
       : (record.notes ? `${record.notes} | ${adminStamp}` : adminStamp);
@@ -298,9 +313,11 @@ app.post('/api/return', (req, res) => {
       `UPDATE borrow_records SET 
         actual_return_date = datetime('now', 'localtime'),
         status = 'returned',
-        notes = ?
+        notes = ?,
+        returned_by = ?,
+        return_signature = ?
       WHERE id = ?`,
-      [returnNotes, record.id]
+      [returnNotes, cleanReturnedBy, return_signature, record.id]
     );
 
     // 2. Update notebook status back to 'available'
@@ -334,6 +351,7 @@ app.get('/api/records', (req, res) => {
     if (q) {
       query += ` AND (
         borrower_name LIKE ? OR 
+        returned_by LIKE ? OR
         department LIKE ? OR 
         phone_number LIKE ? OR 
         device_number LIKE ? OR 
@@ -341,7 +359,7 @@ app.get('/api/records', (req, res) => {
         purpose LIKE ?
       )`;
       const term = `%${q}%`;
-      params.push(term, term, term, term, term, term);
+      params.push(term, term, term, term, term, term, term);
     }
 
     if (department) {

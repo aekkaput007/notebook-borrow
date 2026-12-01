@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { History, Search, Filter, FileSpreadsheet, Download, RefreshCw, Calendar, CheckCircle2, Clock, AlertTriangle, Phone, Building, User, FileText, Lock, Eye, X, Image as ImageIcon } from 'lucide-react';
+import { History, Search, FileSpreadsheet, Download, RefreshCw, Calendar, Clock, AlertTriangle, Phone, Building, User, FileText, Lock, X, PenTool } from 'lucide-react';
 import { api } from '../utils/api';
 import { exportRecordsToExcel, exportRecordsToCSV } from '../utils/exportExcel';
 
@@ -7,7 +7,7 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [selectedAttachment, setSelectedAttachment] = useState(null);
+  const [viewerModal, setViewerModal] = useState(null); // { type: 'attachment' | 'signature', record }
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -213,9 +213,11 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
                   <th className="px-4 py-3.5">วันที่ยืม</th>
                   <th className="px-4 py-3.5">กำหนดคืน</th>
                   <th className="px-4 py-3.5">วันที่คืนจริง</th>
+                  <th className="px-4 py-3.5">ผู้ส่งคืน</th>
                   <th className="px-4 py-3.5">สถานะ</th>
                   <th className="px-4 py-3.5">วัตถุประสงค์</th>
                   <th className="px-4 py-3.5 text-center">ใบแนบข้อความ</th>
+                  <th className="px-4 py-3.5 text-center">ลายเซ็นผู้คืน</th>
                   <th className="px-4 py-3.5 text-right">การจัดการ</th>
                 </tr>
               </thead>
@@ -257,6 +259,9 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
                     <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
                       {r.actual_return_date || '-'}
                     </td>
+                    <td className="px-4 py-3 text-slate-700 whitespace-nowrap font-medium">
+                      {r.returned_by || '-'}
+                    </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {r.status === 'returned' ? (
                         <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-semibold text-[11px]">
@@ -279,7 +284,7 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
                       {r.attachment_image ? (
                         adminUser ? (
                           <button
-                            onClick={() => setSelectedAttachment(r)}
+                            onClick={() => setViewerModal({ type: 'attachment', record: r })}
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-[11px] font-semibold transition cursor-pointer shadow-2xs"
                             title="คลิกเพื่อดูใบแนบบันทึกข้อความ"
                           >
@@ -291,6 +296,31 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
                             onClick={() => onOpenLogin && onOpenLogin()}
                             className="inline-flex items-center gap-1 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 rounded-lg text-[11px] font-medium transition cursor-pointer"
                             title="เข้าสู่ระบบ Admin เพื่อดูใบแนบเอกสาร"
+                          >
+                            <Lock className="w-3 h-3 text-slate-400" />
+                            <span>เฉพาะ Admin</span>
+                          </button>
+                        )
+                      ) : (
+                        <span className="text-slate-300">-</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-center whitespace-nowrap">
+                      {r.return_signature ? (
+                        adminUser ? (
+                          <button
+                            onClick={() => setViewerModal({ type: 'signature', record: r })}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-[11px] font-semibold transition cursor-pointer shadow-2xs"
+                            title="คลิกเพื่อดูลายเซ็นผู้ส่งคืน"
+                          >
+                            <PenTool className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>ดูลายเซ็น</span>
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => onOpenLogin && onOpenLogin()}
+                            className="inline-flex items-center gap-1 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 rounded-lg text-[11px] font-medium transition cursor-pointer"
+                            title="เข้าสู่ระบบ Admin เพื่อดูลายเซ็นผู้ส่งคืน"
                           >
                             <Lock className="w-3 h-3 text-slate-400" />
                             <span>เฉพาะ Admin</span>
@@ -324,67 +354,87 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
         )}
       </div>
 
-      {/* Attachment Image Viewer Modal */}
-      {selectedAttachment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border border-slate-100">
-            {/* Header */}
-            <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white px-6 py-4 flex items-center justify-between border-b border-slate-800">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-indigo-500/20 text-indigo-300 rounded-xl border border-indigo-400/30">
-                  <FileText className="w-4 h-4" />
+      {/* Attachment / Return Signature Viewer Modal */}
+      {viewerModal && (() => {
+        const isSig = viewerModal.type === 'signature';
+        const rec = viewerModal.record;
+        const imgSrc = isSig ? rec.return_signature : rec.attachment_image;
+        const downloadName = isSig
+          ? `signature-notebook-${rec.device_number}-${rec.returned_by || rec.borrower_name}.png`
+          : `memo-notebook-${rec.device_number}-${rec.borrower_name}.jpg`;
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+            <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border border-slate-100">
+              {/* Header */}
+              <div className={`bg-gradient-to-r ${isSig ? 'from-slate-900 via-emerald-950 to-slate-900' : 'from-slate-900 via-indigo-950 to-slate-900'} text-white px-6 py-4 flex items-center justify-between border-b border-slate-800`}>
+                <div className="flex items-center gap-3">
+                  <div className={`p-2 rounded-xl border ${isSig ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' : 'bg-indigo-500/20 text-indigo-300 border-indigo-400/30'}`}>
+                    {isSig ? <PenTool className="w-4 h-4" /> : <FileText className="w-4 h-4" />}
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold tracking-tight">
+                      {isSig
+                        ? `ลายเซ็นผู้ส่งคืนโน้ตบุ๊ก (เครื่อง #${rec.device_number})`
+                        : `ใบแนบบันทึกข้อความ (เครื่อง #${rec.device_number})`}
+                    </h4>
+                    <p className="text-[11px] text-slate-300/80">
+                      {isSig
+                        ? `ผู้ส่งคืน: ${rec.returned_by || rec.borrower_name} • วันที่คืน: ${rec.actual_return_date || '-'}`
+                        : `ผู้ยืม: ${rec.borrower_name} (${rec.department}) • วันที่ยืม: ${rec.borrow_date || '-'}`}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="text-sm font-bold tracking-tight">
-                    ใบแนบบันทึกข้อความ (เครื่อง #{selectedAttachment.device_number})
-                  </h4>
-                  <p className="text-[11px] text-slate-300/80">
-                    ผู้ยืม: {selectedAttachment.borrower_name} ({selectedAttachment.department}) • วันที่ยืม: {selectedAttachment.borrow_date || '-'}
-                  </p>
+
+                <div className="flex items-center gap-2">
+                  <a
+                    href={imgSrc}
+                    download={downloadName}
+                    className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 transition"
+                    title="ดาวน์โหลดภาพต้นฉบับ"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>ดาวน์โหลด</span>
+                  </a>
+                  <button
+                    onClick={() => setViewerModal(null)}
+                    className="p-1.5 text-slate-400 hover:text-white rounded-full hover:bg-white/10 transition cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <a
-                  href={selectedAttachment.attachment_image}
-                  download={`memo-notebook-${selectedAttachment.device_number}-${selectedAttachment.borrower_name}.jpg`}
-                  className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 transition"
-                  title="ดาวน์โหลดภาพต้นฉบับ"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>ดาวน์โหลด</span>
-                </a>
+              {/* Image Content */}
+              <div className={`p-6 flex-1 overflow-auto flex items-center justify-center min-h-[260px] ${isSig ? 'bg-slate-100' : 'bg-slate-950'}`}>
+                <img
+                  src={imgSrc}
+                  alt={isSig ? `ลายเซ็นผู้ส่งคืน ${rec.returned_by || rec.borrower_name}` : `ใบแนบข้อความ ${rec.borrower_name}`}
+                  className={isSig
+                    ? 'max-h-[55vh] w-auto max-w-full rounded-2xl bg-white p-4 border border-slate-200 shadow-md object-contain'
+                    : 'max-h-[70vh] w-auto max-w-full rounded-xl shadow-lg object-contain'}
+                />
+              </div>
+
+              {/* Footer */}
+              <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                <span>
+                  Serial: <strong className="font-mono text-slate-800">{rec.serial_number}</strong>
+                  {isSig && rec.borrower_name && (
+                    <span className="ml-3">ผู้ยืมเดิม: <strong className="text-slate-700">{rec.borrower_name}</strong></span>
+                  )}
+                </span>
                 <button
-                  onClick={() => setSelectedAttachment(null)}
-                  className="p-1.5 text-slate-400 hover:text-white rounded-full hover:bg-white/10 transition cursor-pointer"
+                  onClick={() => setViewerModal(null)}
+                  className="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold transition cursor-pointer"
                 >
-                  <X className="w-5 h-5" />
+                  ปิดหน้าต่าง
                 </button>
               </div>
             </div>
-
-            {/* Image Content */}
-            <div className="p-4 bg-slate-950 flex-1 overflow-auto flex items-center justify-center min-h-[300px]">
-              <img
-                src={selectedAttachment.attachment_image}
-                alt={`ใบแนบข้อความ ${selectedAttachment.borrower_name}`}
-                className="max-h-[70vh] w-auto max-w-full rounded-xl shadow-lg object-contain"
-              />
-            </div>
-
-            {/* Footer */}
-            <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-              <span>Serial: <strong className="font-mono text-slate-800">{selectedAttachment.serial_number}</strong></span>
-              <button
-                onClick={() => setSelectedAttachment(null)}
-                className="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold transition cursor-pointer"
-              >
-                ปิดหน้าต่าง
-              </button>
-            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

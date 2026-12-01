@@ -79,13 +79,24 @@ async function runTests() {
   });
   console.log('Without Admin response:', returnFailRes.status, returnFailRes.body.message);
 
-  console.log('--- TEST 5B: POST /api/return with Admin Auth (Should Succeed) ---');
+  console.log('--- TEST 5B: POST /api/return without Returner Signature (Should Fail 400) ---');
+  const returnNoSigRes = await request('POST', '/api/return', {
+    device_number: '05',
+    notes: 'พยายามคืนโดยไม่เซ็นชื่อ',
+    admin_username: 'admin',
+    returned_by: 'กิตติศักดิ์ พัฒนกิจ'
+  });
+  console.log('Without signature response:', returnNoSigRes.status, returnNoSigRes.body.message);
+
+  console.log('--- TEST 5C: POST /api/return with Admin Auth & Signature (Should Succeed) ---');
   const returnRes = await request('POST', '/api/return', {
     device_number: '05',
     notes: 'ส่งคืนเรียบร้อย เครื่องและอุปกรณ์พร้อมสายชาร์จครบ',
-    admin_username: 'admin'
+    admin_username: 'admin',
+    returned_by: 'กิตติศักดิ์ พัฒนกิจ',
+    return_signature: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
   });
-  console.log('Return result:', returnRes.body.success, returnRes.body.message);
+  console.log('Return result:', returnRes.body.success, returnRes.body.message, 'ReturnedBy:', returnRes.body.data?.returned_by);
 
   console.log('--- TEST 6: GET /api/stats ---');
   const statsRes = await request('GET', '/api/stats');

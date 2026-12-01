@@ -45,6 +45,8 @@ async function initDB() {
       purpose TEXT DEFAULT '',
       notes TEXT DEFAULT '',
       attachment_image TEXT DEFAULT NULL,
+      returned_by TEXT DEFAULT NULL,
+      return_signature TEXT DEFAULT NULL,
       FOREIGN KEY (notebook_id) REFERENCES notebooks (id)
     );
 
@@ -56,12 +58,18 @@ async function initDB() {
     );
   `);
 
-  // Migration: ensure attachment_image column exists in existing DB
+  // Migration: ensure attachment_image, returned_by, and return_signature columns exist in existing DB
   try {
     const tableInfo = db.exec("PRAGMA table_info(borrow_records)");
     const cols = tableInfo[0] ? tableInfo[0].values.map(v => v[1]) : [];
     if (!cols.includes('attachment_image')) {
       db.run("ALTER TABLE borrow_records ADD COLUMN attachment_image TEXT DEFAULT NULL");
+    }
+    if (!cols.includes('returned_by')) {
+      db.run("ALTER TABLE borrow_records ADD COLUMN returned_by TEXT DEFAULT NULL");
+    }
+    if (!cols.includes('return_signature')) {
+      db.run("ALTER TABLE borrow_records ADD COLUMN return_signature TEXT DEFAULT NULL");
     }
   } catch (e) {
     console.warn("Migration warning:", e.message);

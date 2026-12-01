@@ -130,21 +130,25 @@ export default function NotebooksPage({
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <Database className="w-6 h-6 text-indigo-600" />
-            <span>จัดการข้อมูลเครื่องโน้ตบุ๊ก (01-99)</span>
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            ลงทะเบียนหมายเลขเครื่อง (01-99), หมายเลขประจำเครื่อง (Serial Number), และสถานะ
-          </p>
+      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100 shrink-0">
+            <Database className="w-6 h-6" />
+          </div>
+          <div>
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+              จัดการข้อมูลเครื่องโน้ตบุ๊ก (01–99)
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              ลงทะเบียนหมายเลขเครื่อง, หมายเลขประจำเครื่อง (Serial Number), และปรับปรุงสถานะอุปกรณ์
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
           <button
             onClick={onOpenStickerPrint}
-            className="px-3.5 py-2 bg-white border border-slate-300 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-50 transition flex items-center gap-1.5"
+            className="px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-50 hover:border-slate-300 transition flex items-center gap-1.5 shadow-2xs cursor-pointer"
           >
             <Printer className="w-4 h-4 text-slate-500" />
             <span>พิมพ์สติกเกอร์บาร์โค้ด</span>
@@ -152,7 +156,7 @@ export default function NotebooksPage({
 
           <button
             onClick={openAddModal}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold hover:bg-indigo-700 transition flex items-center gap-1.5 shadow-sm"
+            className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-sm shadow-indigo-200 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>เพิ่มเครื่องใหม่</span>
@@ -161,7 +165,7 @@ export default function NotebooksPage({
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
         {/* Search */}
         <div className="relative w-full sm:w-80">
           <input
@@ -169,41 +173,50 @@ export default function NotebooksPage({
             placeholder="ค้นหาตามเลขเครื่อง, Serial No., รุ่น..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+            className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none transition"
           />
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         {/* Status Pills */}
-        <div className="flex items-center gap-2 text-xs w-full sm:w-auto overflow-x-auto">
+        <div className="flex items-center gap-2 text-xs w-full sm:w-auto overflow-x-auto no-scrollbar">
           <button
             onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1.5 rounded-xl font-medium transition ${
-              statusFilter === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'
+            className={`px-3.5 py-1.5 rounded-xl font-bold whitespace-nowrap transition cursor-pointer ${
+              statusFilter === 'all' ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
             ทั้งหมด ({notebooks.length})
           </button>
           <button
             onClick={() => setStatusFilter('available')}
-            className={`px-3 py-1.5 rounded-xl font-medium transition ${
-              statusFilter === 'available' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700'
+            className={`px-3.5 py-1.5 rounded-xl font-bold whitespace-nowrap transition cursor-pointer ${
+              statusFilter === 'available' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/60'
             }`}
           >
             พร้อมใช้ ({notebooks.filter(n => n.status === 'available').length})
           </button>
           <button
             onClick={() => setStatusFilter('borrowed')}
-            className={`px-3 py-1.5 rounded-xl font-medium transition ${
-              statusFilter === 'borrowed' ? 'bg-amber-600 text-white' : 'bg-amber-50 text-amber-700'
+            className={`px-3.5 py-1.5 rounded-xl font-bold whitespace-nowrap transition cursor-pointer ${
+              statusFilter === 'borrowed' ? 'bg-amber-600 text-white shadow-xs' : 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200/60'
             }`}
           >
             ถูกยืม ({notebooks.filter(n => n.status === 'borrowed').length})
           </button>
           <button
             onClick={() => setStatusFilter('maintenance')}
-            className={`px-3 py-1.5 rounded-xl font-medium transition ${
-              statusFilter === 'maintenance' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700'
+            className={`px-3.5 py-1.5 rounded-xl font-bold whitespace-nowrap transition cursor-pointer ${
+              statusFilter === 'maintenance' ? 'bg-rose-600 text-white shadow-xs' : 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200/60'
             }`}
           >
             ส่งซ่อม ({notebooks.filter(n => n.status === 'maintenance').length})
@@ -212,10 +225,10 @@ export default function NotebooksPage({
       </div>
 
       {/* Notebooks Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-100">
+            <thead className="bg-slate-50/80 text-slate-600 font-bold border-b border-slate-200">
               <tr>
                 <th className="px-5 py-3.5">หมายเลขเครื่อง</th>
                 <th className="px-5 py-3.5">หมายเลขประจำเครื่อง (Serial No.)</th>
@@ -284,18 +297,20 @@ export default function NotebooksPage({
 
       {/* Add / Edit Notebook Modal */}
       {modalMode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
-            <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <Laptop className="w-5 h-5 text-indigo-400" />
-                <h3 className="font-bold text-base">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+          <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
+            <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white px-6 py-4.5 flex items-center justify-between border-b border-slate-800">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-indigo-500/20 text-indigo-300 rounded-xl border border-indigo-400/30">
+                  <Laptop className="w-5 h-5" />
+                </div>
+                <h3 className="font-bold text-base tracking-tight">
                   {modalMode === 'add' ? 'เพิ่มเครื่องโน้ตบุ๊กใหม่' : `แก้ไขโน้ตบุ๊กหมายเลข #${currentNotebook.device_number}`}
                 </h3>
               </div>
               <button
                 onClick={() => setModalMode(null)}
-                className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                className="p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -318,7 +333,7 @@ export default function NotebooksPage({
                     placeholder="เช่น 01"
                     value={formDeviceNumber}
                     onChange={(e) => setFormDeviceNumber(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-bold font-mono focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   />
                 </div>
 
@@ -327,7 +342,7 @@ export default function NotebooksPage({
                   <select
                     value={formStatus}
                     onChange={(e) => setFormStatus(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white"
                   >
                     <option value="available">พร้อมใช้งาน (ว่าง)</option>
                     <option value="borrowed">กำลังถูกยืม</option>
@@ -346,7 +361,7 @@ export default function NotebooksPage({
                   placeholder="เช่น SN-DELL-1001-01"
                   value={formSerialNumber}
                   onChange={(e) => setFormSerialNumber(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                 />
               </div>
 
@@ -357,7 +372,7 @@ export default function NotebooksPage({
                   placeholder="เช่น Dell Latitude 3420"
                   value={formBrandModel}
                   onChange={(e) => setFormBrandModel(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                 />
               </div>
 
@@ -368,22 +383,22 @@ export default function NotebooksPage({
                   placeholder="เช่น อุปกรณ์ประจำห้องประชุม 2"
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                 />
               </div>
 
-              <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
+              <div className="pt-3 flex justify-end gap-2 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setModalMode(null)}
-                  className="px-4 py-2 border border-slate-300 text-slate-700 rounded-xl hover:bg-slate-50 transition font-medium"
+                  className="px-4 py-2 border border-slate-300 text-slate-700 rounded-xl hover:bg-slate-50 transition font-medium cursor-pointer"
                 >
                   ยกเลิก
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition font-semibold"
+                  className="px-5 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition font-semibold shadow-sm shadow-indigo-100 cursor-pointer"
                 >
                   {isSubmitting ? 'กำลังบันทึก...' : 'บันทึกข้อมูล'}
                 </button>

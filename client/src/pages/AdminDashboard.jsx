@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BarChart3, Laptop, CheckCircle2, Clock, AlertTriangle, ArrowUpRight, TrendingUp, Building, User, Calendar, ShieldCheck, Printer, FileSpreadsheet } from 'lucide-react';
+import { BarChart3, Laptop, CheckCircle2, Clock, AlertTriangle, ArrowUpRight, TrendingUp, Building, RefreshCw, Printer, FileSpreadsheet, Wrench } from 'lucide-react';
 import { api } from '../utils/api';
 
 export default function AdminDashboard({ onNavigateTab, onOpenStickerPrint, onOpenReturn }) {
@@ -57,28 +57,46 @@ export default function AdminDashboard({ onNavigateTab, onOpenStickerPrint, onOp
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Top Header & Quick Actions */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <BarChart3 className="w-6 h-6 text-indigo-600" />
-            <span>แดชบอร์ดและสถิติภาพรวม (Admin Analytics)</span>
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            ภาพรวมการใช้งานเครื่องโน้ตบุ๊ก อัตราการยืม และสถานะประจำวัน
-          </p>
+      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100 shrink-0">
+            <BarChart3 className="w-6 h-6" />
+          </div>
+          <div>
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+              แดชบอร์ดและสถิติภาพรวม (Admin Analytics)
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
+              <span>ภาพรวมการใช้งานเครื่องโน้ตบุ๊ก อัตราการยืม และสถานะประจำวัน</span>
+              {maintenanceNotebooks > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium text-[11px]">
+                  <Wrench className="w-3 h-3 text-rose-500" />
+                  ส่งซ่อม {maintenanceNotebooks} เครื่อง
+                </span>
+              )}
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+          <button
+            onClick={loadStats}
+            className="px-3 py-2 bg-slate-50 border border-slate-200 text-slate-600 rounded-xl text-xs font-semibold hover:bg-slate-100 hover:text-slate-900 transition flex items-center gap-1.5 cursor-pointer"
+            title="รีเฟรชข้อมูลสถิติ"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>รีเฟรช</span>
+          </button>
           <button
             onClick={() => onNavigateTab('history')}
-            className="px-3 py-1.5 bg-white border border-slate-300 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-50 transition flex items-center gap-1.5"
+            className="px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-50 hover:border-slate-300 transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
           >
             <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
             <span>Export ข้อมูล</span>
           </button>
           <button
             onClick={onOpenStickerPrint}
-            className="px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-semibold hover:bg-indigo-700 transition flex items-center gap-1.5 shadow-xs"
+            className="px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-sm shadow-indigo-200 cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             <span>พิมพ์สติกเกอร์ 01-99</span>
@@ -89,53 +107,53 @@ export default function AdminDashboard({ onNavigateTab, onOpenStickerPrint, onOp
       {/* 4 Primary Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition flex items-center justify-between group">
           <div>
-            <span className="text-xs font-medium text-slate-500">โน้ตบุ๊กทั้งหมด</span>
-            <div className="text-2xl font-black text-slate-900 mt-1">{totalNotebooks}</div>
-            <span className="text-[11px] text-slate-400">หมายเลข 01 - 99</span>
+            <span className="text-xs font-semibold text-slate-500 block">โน้ตบุ๊กทั้งหมด</span>
+            <div className="text-3xl font-black text-slate-900 mt-1 tracking-tight">{totalNotebooks}</div>
+            <span className="text-[11px] text-slate-400 font-mono mt-0.5 block">หมายเลข 01 - 99</span>
           </div>
-          <div className="p-3 bg-slate-100 rounded-xl text-slate-700">
+          <div className="w-12 h-12 rounded-2xl bg-slate-100 group-hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
             <Laptop className="w-6 h-6" />
           </div>
         </div>
 
         {/* Available */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition flex items-center justify-between group">
           <div>
-            <span className="text-xs font-medium text-emerald-700">พร้อมให้ยืม (ว่าง)</span>
-            <div className="text-2xl font-black text-emerald-600 mt-1">{availableNotebooks}</div>
-            <span className="text-[11px] text-emerald-700">
-              {totalNotebooks ? Math.round((availableNotebooks / totalNotebooks) * 100) : 0}% ของทั้งหมด
+            <span className="text-xs font-semibold text-emerald-700 block">พร้อมให้ยืม (ว่าง)</span>
+            <div className="text-3xl font-black text-emerald-600 mt-1 tracking-tight">{availableNotebooks}</div>
+            <span className="text-[11px] text-emerald-700 font-semibold mt-0.5 block">
+              {totalNotebooks ? Math.round((availableNotebooks / totalNotebooks) * 100) : 0}% ของเครื่องทั้งหมด
             </span>
           </div>
-          <div className="p-3 bg-emerald-50 rounded-xl text-emerald-600">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-50 group-hover:bg-emerald-100 text-emerald-600 flex items-center justify-center transition">
             <CheckCircle2 className="w-6 h-6" />
           </div>
         </div>
 
         {/* Borrowed */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition flex items-center justify-between group">
           <div>
-            <span className="text-xs font-medium text-amber-700">กำลังถูกยืม</span>
-            <div className="text-2xl font-black text-amber-600 mt-1">{borrowedNotebooks}</div>
-            <span className="text-[11px] text-amber-700">ยืมสะสม {totalBorrows} ครั้ง</span>
+            <span className="text-xs font-semibold text-amber-700 block">กำลังถูกยืม</span>
+            <div className="text-3xl font-black text-amber-600 mt-1 tracking-tight">{borrowedNotebooks}</div>
+            <span className="text-[11px] text-amber-700 font-semibold mt-0.5 block">ยืมสะสม {totalBorrows} ครั้ง</span>
           </div>
-          <div className="p-3 bg-amber-50 rounded-xl text-amber-600">
+          <div className="w-12 h-12 rounded-2xl bg-amber-50 group-hover:bg-amber-100 text-amber-600 flex items-center justify-center transition">
             <Clock className="w-6 h-6" />
           </div>
         </div>
 
         {/* Overdue */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition flex items-center justify-between group">
           <div>
-            <span className="text-xs font-medium text-rose-700">เกินกำหนดส่งคืน</span>
-            <div className="text-2xl font-black text-rose-600 mt-1">{overdueCount}</div>
-            <span className="text-[11px] text-rose-600 font-semibold">
-              {overdueCount > 0 ? 'ต้องติดตามเร่งด่วน' : 'ไม่มีรายการค้าง'}
+            <span className="text-xs font-semibold text-rose-700 block">เกินกำหนดส่งคืน</span>
+            <div className="text-3xl font-black text-rose-600 mt-1 tracking-tight">{overdueCount}</div>
+            <span className="text-[11px] text-rose-600 font-bold mt-0.5 block">
+              {overdueCount > 0 ? '⚠ ต้องติดตามเร่งด่วน' : '✓ ไม่มีรายการค้าง'}
             </span>
           </div>
-          <div className={`p-3 rounded-xl ${overdueCount > 0 ? 'bg-rose-100 text-rose-600 animate-pulse' : 'bg-slate-100 text-slate-400'}`}>
+          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition ${overdueCount > 0 ? 'bg-rose-100 text-rose-600 animate-pulse' : 'bg-slate-100 text-slate-400'}`}>
             <AlertTriangle className="w-6 h-6" />
           </div>
         </div>
@@ -144,27 +162,29 @@ export default function AdminDashboard({ onNavigateTab, onOpenStickerPrint, onOp
       {/* Analytics Breakdown Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Department Statistics Chart */}
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
             <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-              <Building className="w-4 h-4 text-indigo-600" />
+              <div className="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg">
+                <Building className="w-4 h-4" />
+              </div>
               <span>สถิติการยืมแยกตามหน่วยงาน / แผนก</span>
             </h3>
-            <span className="text-xs text-slate-400 font-mono">Top Departments</span>
+            <span className="text-[11px] text-slate-400 font-mono bg-slate-50 px-2 py-0.5 rounded-md border border-slate-100">Top Departments</span>
           </div>
 
-          <div className="space-y-3 pt-2">
-            {deptStats.map((dept, idx) => {
+          <div className="space-y-3.5 pt-1">
+            {deptStats.map((dept) => {
               const percentage = Math.round((dept.count / maxDeptCount) * 100);
               return (
-                <div key={dept.department} className="space-y-1">
+                <div key={dept.department} className="space-y-1.5">
                   <div className="flex justify-between text-xs font-medium">
-                    <span className="text-slate-800">{dept.department}</span>
-                    <span className="text-indigo-600 font-bold">{dept.count} ครั้ง</span>
+                    <span className="text-slate-800 font-semibold">{dept.department}</span>
+                    <span className="text-indigo-700 font-bold font-mono">{dept.count} ครั้ง</span>
                   </div>
                   <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
                     <div
-                      className="bg-indigo-600 h-full rounded-full transition-all duration-500"
+                      className="bg-gradient-to-r from-indigo-600 to-blue-500 h-full rounded-full transition-all duration-500"
                       style={{ width: `${percentage}%` }}
                     />
                   </div>
@@ -179,23 +199,29 @@ export default function AdminDashboard({ onNavigateTab, onOpenStickerPrint, onOp
         </div>
 
         {/* Top Borrowed Notebooks */}
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
             <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-emerald-600" />
+              <div className="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">
+                <TrendingUp className="w-4 h-4" />
+              </div>
               <span>โน้ตบุ๊กที่มีอัตราการยืมสูงสุด</span>
             </h3>
-            <span className="text-xs text-slate-400 font-mono">Most Utilized</span>
+            <span className="text-[11px] text-slate-400 font-mono bg-slate-50 px-2 py-0.5 rounded-md border border-slate-100">Most Utilized</span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             {topNotebooks.map((nb, i) => (
               <div
                 key={nb.device_number}
-                className="flex items-center justify-between p-3 bg-slate-50 border border-slate-100 rounded-xl"
+                className="flex items-center justify-between p-3.5 bg-slate-50/80 hover:bg-indigo-50/40 border border-slate-200/70 hover:border-indigo-200 rounded-2xl transition"
               >
                 <div className="flex items-center space-x-3">
-                  <span className="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  <span className={`w-7 h-7 rounded-xl text-xs font-bold flex items-center justify-center shrink-0 ${
+                    i === 0
+                      ? 'bg-indigo-600 text-white shadow-xs shadow-indigo-200'
+                      : 'bg-slate-900 text-white'
+                  }`}>
                     {i + 1}
                   </span>
                   <div>
@@ -205,7 +231,7 @@ export default function AdminDashboard({ onNavigateTab, onOpenStickerPrint, onOp
                     </div>
                   </div>
                 </div>
-                <span className="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">
+                <span className="text-xs font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-lg">
                   {nb.count} ครั้ง
                 </span>
               </div>
@@ -219,15 +245,17 @@ export default function AdminDashboard({ onNavigateTab, onOpenStickerPrint, onOp
       </div>
 
       {/* Recent Activities Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
           <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-            <Clock className="w-4 h-4 text-indigo-600" />
+            <div className="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg">
+              <Clock className="w-4 h-4" />
+            </div>
             <span>รายการเคลื่อนไหวล่าสุด (Recent Activity)</span>
           </h3>
           <button
             onClick={() => onNavigateTab('history')}
-            className="text-xs text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1"
+            className="text-xs text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-indigo-50 transition cursor-pointer"
           >
             <span>ดูประวัติทั้งหมด</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -236,7 +264,7 @@ export default function AdminDashboard({ onNavigateTab, onOpenStickerPrint, onOp
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-100">
+            <thead className="bg-slate-50/80 text-slate-600 font-bold border-b border-slate-200">
               <tr>
                 <th className="px-4 py-3">เครื่อง</th>
                 <th className="px-4 py-3">ผู้ยืม</th>

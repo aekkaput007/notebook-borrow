@@ -108,19 +108,24 @@ export default function ScannerModal({ isOpen, onClose, onScanSuccess }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-slate-100">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 bg-slate-900 text-white">
-          <div className="flex items-center space-x-2">
-            <Camera className="w-5 h-5 text-indigo-400" />
-            <h3 className="font-semibold text-lg">สแกนบาร์โค้ด / QR Code</h3>
+        <div className="flex items-center justify-between px-6 py-4.5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-slate-800">
+          <div className="flex items-center space-x-3">
+            <div className="p-2 bg-indigo-500/20 text-indigo-300 rounded-xl border border-indigo-400/30">
+              <Camera className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-bold text-base tracking-tight">สแกนบาร์โค้ด / QR Code</h3>
+              <p className="text-xs text-indigo-200/80">ส่องป้ายสติกเกอร์หน้าเครื่องเพื่อยืมหรือคืน</p>
+            </div>
           </div>
           <button
             onClick={() => {
               stopScanner();
               onClose();
             }}
-            className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition"
+            className="p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -128,19 +133,19 @@ export default function ScannerModal({ isOpen, onClose, onScanSuccess }) {
 
         {/* Camera Scanner View */}
         <div className="p-4 bg-slate-100 flex flex-col items-center">
-          <div className="relative w-full aspect-square max-w-[320px] bg-black rounded-xl overflow-hidden shadow-inner flex items-center justify-center">
+          <div className="relative w-full aspect-square max-w-[320px] bg-black rounded-2xl overflow-hidden shadow-inner flex items-center justify-center">
             <div id="qr-reader-container" className="w-full h-full"></div>
             
             {/* Visual Guide Border */}
-            <div className="pointer-events-none absolute inset-8 border-2 border-dashed border-indigo-400/70 rounded-lg flex items-center justify-center">
-              <span className="bg-black/60 text-white text-xs px-2 py-1 rounded backdrop-blur-xs">
+            <div className="pointer-events-none absolute inset-8 border-2 border-dashed border-indigo-400/70 rounded-xl flex items-center justify-center">
+              <span className="bg-black/60 text-white text-xs px-2.5 py-1 rounded-lg backdrop-blur-xs">
                 จัดให้บาร์โค้ดอยู่ตรงกลางกรอบ
               </span>
             </div>
           </div>
 
           {errorMsg && (
-            <div className="mt-3 w-full p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-xs flex items-start space-x-2">
+            <div className="mt-3 w-full p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs flex items-start space-x-2">
               <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
@@ -157,7 +162,7 @@ export default function ScannerModal({ isOpen, onClose, onScanSuccess }) {
                   setSelectedCameraId(e.target.value);
                   startScanner(e.target.value);
                 }}
-                className="bg-white border border-slate-300 rounded px-2 py-1 text-xs"
+                className="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
               >
                 {cameras.map(cam => (
                   <option key={cam.id} value={cam.id}>
@@ -171,18 +176,18 @@ export default function ScannerModal({ isOpen, onClose, onScanSuccess }) {
 
         {/* Fallback Manual Input */}
         <div className="p-5 border-t border-slate-200 bg-white">
-          <p className="text-xs font-medium text-slate-500 mb-2">หรือกรอกหมายเลขเครื่อง / Serial Number ด้วยตนเอง:</p>
+          <p className="text-xs font-semibold text-slate-600 mb-2">หรือกรอกหมายเลขเครื่อง / Serial Number ด้วยตนเอง:</p>
           <form onSubmit={handleManualSubmit} className="flex gap-2">
             <input
               type="text"
               placeholder="เช่น 01 หรือ SN-DELL-..."
               value={manualInput}
               onChange={(e) => setManualInput(e.target.value)}
-              className="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <button
               type="submit"
-              className="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition flex items-center gap-1 shrink-0"
+              className="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-700 transition flex items-center gap-1.5 shrink-0 shadow-xs cursor-pointer"
             >
               <Search className="w-4 h-4" />
               <span>ค้นหา</span>

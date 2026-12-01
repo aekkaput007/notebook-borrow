@@ -52,22 +52,35 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <History className="w-6 h-6 text-indigo-600" />
-            <span>ประวัติและรายงานการยืม-คืน โน้ตบุ๊ก</span>
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            ค้นหาและกรองข้อมูลตามชื่อผู้ยืม, แผนก, เบอร์โทร, หมายเลขเครื่อง พร้อม Export รายงาน
-          </p>
+      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100 shrink-0">
+            <History className="w-6 h-6" />
+          </div>
+          <div>
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+              ประวัติและรายงานการยืม-คืน โน้ตบุ๊ก
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              ค้นหาและกรองข้อมูลตามชื่อผู้ยืม, แผนก, เบอร์โทร, หมายเลขเครื่อง พร้อม Export รายงาน
+            </p>
+          </div>
         </div>
 
-        {/* Export Buttons */}
-        <div className="flex items-center gap-2">
+        {/* Export & Refresh Buttons */}
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+          <button
+            onClick={loadRecords}
+            className="px-3 py-2 bg-slate-50 border border-slate-200 text-slate-600 rounded-xl text-xs font-semibold hover:bg-slate-100 hover:text-slate-900 transition flex items-center gap-1.5 cursor-pointer"
+            title="รีเฟรชข้อมูล"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>รีเฟรช</span>
+          </button>
+
           <button
             onClick={() => exportRecordsToExcel(records)}
-            className="px-3.5 py-2 bg-emerald-600 text-white rounded-xl text-xs font-semibold hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm shadow-emerald-100"
+            className="px-3.5 py-2 bg-emerald-600 text-white rounded-xl text-xs font-semibold hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm shadow-emerald-200 cursor-pointer"
             title="ดาวน์โหลดเป็นไฟล์ Excel (.xlsx)"
           >
             <FileSpreadsheet className="w-4 h-4" />
@@ -76,7 +89,7 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
 
           <button
             onClick={() => exportRecordsToCSV(records)}
-            className="px-3 py-2 bg-white border border-slate-300 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-50 transition flex items-center gap-1.5"
+            className="px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-50 hover:border-slate-300 transition flex items-center gap-1.5 shadow-2xs cursor-pointer"
             title="ดาวน์โหลดเป็นไฟล์ CSV"
           >
             <Download className="w-4 h-4 text-slate-500" />
@@ -86,7 +99,7 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
       </div>
 
       {/* Filter and Search Box */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+      <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-3.5">
         <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 md:grid-cols-4 gap-3">
           {/* Search Input */}
           <div className="relative md:col-span-2">
@@ -95,9 +108,18 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
               placeholder="ค้นหา: ชื่อผู้ยืม, แผนก, เบอร์โทร, เลขเครื่อง, Serial..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+              className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none transition"
             />
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
           {/* Status Filter */}
@@ -105,7 +127,7 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white"
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-slate-50 focus:bg-white transition"
             >
               <option value="all">สถานะทั้งหมด</option>
               <option value="borrowed">กำลังยืม (ยังไม่คืน)</option>
@@ -118,7 +140,7 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
           <div className="flex gap-2">
             <button
               type="submit"
-              className="flex-1 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold hover:bg-indigo-700 transition flex items-center justify-center gap-1"
+              className="flex-1 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold hover:bg-indigo-700 transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" />
               <span>ค้นหา</span>
@@ -126,7 +148,7 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="px-3 py-2 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-xl text-xs font-semibold transition"
+              className="px-3.5 py-2 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-xl text-xs font-semibold transition cursor-pointer"
               title="ล้างตัวกรอง"
             >
               ล้าง
@@ -135,37 +157,44 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
         </form>
 
         {/* Date Range Filters */}
-        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100 text-xs text-slate-600">
-          <span className="flex items-center gap-1 font-medium text-slate-700">
+        <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-slate-100 text-xs text-slate-600">
+          <span className="flex items-center gap-1.5 font-semibold text-slate-700">
             <Calendar className="w-3.5 h-3.5 text-indigo-600" />
             <span>กรองตามวันที่ยืม:</span>
           </span>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <span>จาก</span>
             <input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs"
+              className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
             />
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <span>ถึง</span>
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs"
+              className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
             />
           </div>
-          <span className="text-[11px] text-slate-400 ml-auto">
-            พบข้อมูลทั้งหมด <strong>{records.length}</strong> รายการ
+          <span className="text-xs text-slate-400 ml-auto font-mono">
+            พบทั้งหมด <strong className="text-slate-700">{records.length}</strong> รายการ
           </span>
         </div>
       </div>
 
+      {error && (
+        <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-rose-700 text-xs flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0 text-rose-500" />
+          <span>{error}</span>
+        </div>
+      )}
+
       {/* Records Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center py-16 text-slate-400 text-xs">
             <Clock className="w-4 h-4 animate-spin mr-2" />
@@ -174,7 +203,7 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-100">
+              <thead className="bg-slate-50/80 text-slate-600 font-bold border-b border-slate-200">
                 <tr>
                   <th className="px-4 py-3.5">เครื่อง</th>
                   <th className="px-4 py-3.5">หมายเลขประจำเครื่อง (Serial No.)</th>
@@ -298,18 +327,18 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
       {/* Attachment Image Viewer Modal */}
       {selectedAttachment && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border border-slate-100">
             {/* Header */}
-            <div className="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 bg-indigo-500/20 text-indigo-400 rounded-lg">
+            <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white px-6 py-4 flex items-center justify-between border-b border-slate-800">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-indigo-500/20 text-indigo-300 rounded-xl border border-indigo-400/30">
                   <FileText className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold">
+                  <h4 className="text-sm font-bold tracking-tight">
                     ใบแนบบันทึกข้อความ (เครื่อง #{selectedAttachment.device_number})
                   </h4>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-300/80">
                     ผู้ยืม: {selectedAttachment.borrower_name} ({selectedAttachment.department}) • วันที่ยืม: {selectedAttachment.borrow_date || '-'}
                   </p>
                 </div>
@@ -319,7 +348,7 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
                 <a
                   href={selectedAttachment.attachment_image}
                   download={`memo-notebook-${selectedAttachment.device_number}-${selectedAttachment.borrower_name}.jpg`}
-                  className="px-2.5 py-1 bg-white/10 hover:bg-white/20 text-white text-xs rounded-lg flex items-center gap-1 transition"
+                  className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 transition"
                   title="ดาวน์โหลดภาพต้นฉบับ"
                 >
                   <Download className="w-3.5 h-3.5" />
@@ -327,7 +356,7 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
                 </a>
                 <button
                   onClick={() => setSelectedAttachment(null)}
-                  className="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition cursor-pointer"
+                  className="p-1.5 text-slate-400 hover:text-white rounded-full hover:bg-white/10 transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -339,16 +368,16 @@ export default function HistoryPage({ onOpenReturn, adminUser, onOpenLogin }) {
               <img
                 src={selectedAttachment.attachment_image}
                 alt={`ใบแนบข้อความ ${selectedAttachment.borrower_name}`}
-                className="max-h-[70vh] w-auto max-w-full rounded-lg shadow-lg object-contain"
+                className="max-h-[70vh] w-auto max-w-full rounded-xl shadow-lg object-contain"
               />
             </div>
 
             {/* Footer */}
-            <div className="px-5 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-              <span>Serial: <strong className="font-mono text-slate-700">{selectedAttachment.serial_number}</strong></span>
+            <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+              <span>Serial: <strong className="font-mono text-slate-800">{selectedAttachment.serial_number}</strong></span>
               <button
                 onClick={() => setSelectedAttachment(null)}
-                className="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-medium transition cursor-pointer"
+                className="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold transition cursor-pointer"
               >
                 ปิดหน้าต่าง
               </button>

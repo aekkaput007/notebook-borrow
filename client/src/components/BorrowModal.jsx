@@ -192,22 +192,22 @@ export default function BorrowModal({ isOpen, onClose, initialDeviceNumber = '',
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4 overflow-y-auto animate-in fade-in duration-200">
+      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden my-8 border border-slate-100">
         {/* Modal Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-4 text-white flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <div className="p-2 bg-white/10 rounded-lg">
+        <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-6 py-4.5 text-white flex items-center justify-between border-b border-slate-800">
+          <div className="flex items-center space-x-3">
+            <div className="p-2.5 bg-indigo-500/20 text-indigo-300 rounded-xl border border-indigo-400/30">
               <Laptop className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold">แบบฟอร์มยืมคอมพิวเตอร์โน้ตบุ๊ก</h3>
-              <p className="text-xs text-indigo-100">กรอกข้อมูลผู้ยืมและกำหนดวันส่งคืน</p>
+              <h3 className="text-base font-bold tracking-tight">แบบฟอร์มยืมคอมพิวเตอร์โน้ตบุ๊ก</h3>
+              <p className="text-xs text-indigo-200/80">กรอกข้อมูลผู้ยืม กำหนดวันคืน และถ่ายภาพใบแนบ</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-full text-white/80 hover:text-white hover:bg-white/10 transition"
+            className="p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

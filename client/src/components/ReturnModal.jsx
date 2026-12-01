@@ -97,22 +97,22 @@ export default function ReturnModal({ isOpen, onClose, initialDeviceNumber = '',
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4 overflow-y-auto animate-in fade-in duration-200">
+      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden my-8 border border-slate-100">
         {/* Modal Header */}
-        <div className="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-4 text-white flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <div className="p-2 bg-white/10 rounded-lg">
+        <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 px-6 py-4.5 text-white flex items-center justify-between border-b border-slate-800">
+          <div className="flex items-center space-x-3">
+            <div className="p-2.5 bg-emerald-500/20 text-emerald-300 rounded-xl border border-emerald-400/30">
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold">บันทึกรับคืนโน้ตบุ๊ก</h3>
-              <p className="text-xs text-emerald-100">ตรวจสอบสภาพเครื่องและยืนยันการรับคืน</p>
+              <h3 className="text-base font-bold tracking-tight">บันทึกรับคืนโน้ตบุ๊ก</h3>
+              <p className="text-xs text-emerald-200/80">ตรวจสอบสภาพเครื่องและยืนยันการรับคืน (Admin)</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-full text-white/80 hover:text-white hover:bg-white/10 transition"
+            className="p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -317,18 +317,20 @@ export default function ReturnModal({ isOpen, onClose, initialDeviceNumber = '',
       {/* Attachment Image Preview Modal */}
       {showAttachmentPreview && activeBorrow && activeBorrow.attachment_image && (
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-slate-900 text-white px-5 py-3 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-indigo-400" />
-                <span className="text-sm font-bold">
+          <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] border border-slate-100">
+            <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white px-5 py-3.5 flex items-center justify-between border-b border-slate-800">
+              <div className="flex items-center gap-2.5">
+                <div className="p-1.5 bg-indigo-500/20 text-indigo-300 rounded-lg border border-indigo-400/30">
+                  <FileText className="w-4 h-4" />
+                </div>
+                <span className="text-sm font-bold tracking-tight">
                   ใบแนบบันทึกข้อความ (เครื่อง #{activeBorrow.device_number})
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAttachmentPreview(false)}
-                className="p-1 text-slate-400 hover:text-white rounded-lg transition cursor-pointer"
+                className="p-1.5 text-slate-400 hover:text-white rounded-full hover:bg-white/10 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -337,14 +339,14 @@ export default function ReturnModal({ isOpen, onClose, initialDeviceNumber = '',
               <img
                 src={activeBorrow.attachment_image}
                 alt="ใบแนบบันทึกข้อความ"
-                className="max-h-[60vh] w-auto max-w-full rounded-lg object-contain"
+                className="max-h-[60vh] w-auto max-w-full rounded-xl object-contain"
               />
             </div>
-            <div className="p-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+            <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
               <button
                 type="button"
                 onClick={() => setShowAttachmentPreview(false)}
-                className="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold transition cursor-pointer"
+                className="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-semibold transition cursor-pointer"
               >
                 ปิด
               </button>

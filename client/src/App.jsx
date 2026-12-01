@@ -184,10 +184,12 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>ระบบบริหารจัดการการยืม-คืน โน้ตบุ๊กสำนักงาน (01-99)</span>
-          <span className="font-mono text-slate-400">Node.js + React + SQLite</span>
+      <footer className="bg-white/80 backdrop-blur-xs border-t border-slate-200/80 py-6 text-center text-xs text-slate-500">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span className="font-medium text-slate-600">ระบบบริหารจัดการการยืม-คืน โน้ตบุ๊กสำนักงาน (01–99)</span>
+          <span className="font-mono text-[11px] bg-slate-100 text-slate-500 px-2.5 py-1 rounded-lg border border-slate-200/70">
+            Node.js + React + SQLite
+          </span>
         </div>
       </footer>
 

@@ -27,21 +27,21 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-sm bg-white rounded-2xl shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
         {/* Header */}
-        <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <div className="p-2 bg-indigo-500/20 text-indigo-400 rounded-lg">
+        <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white px-6 py-5 flex items-center justify-between border-b border-slate-800">
+          <div className="flex items-center space-x-3">
+            <div className="p-2.5 bg-indigo-500/20 text-indigo-300 rounded-xl border border-indigo-400/30">
               <Lock className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-base">เข้าสู่ระบบสำหรับ Admin</h3>
-              <p className="text-xs text-slate-400">เข้าถึงแดชบอร์ดและการจัดการเครื่อง</p>
+              <h3 className="font-bold text-base tracking-tight">เข้าสู่ระบบ Admin</h3>
+              <p className="text-xs text-slate-400">สำหรับรับคืนเครื่องและดูเอกสารแนบ</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition"
+            className="p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

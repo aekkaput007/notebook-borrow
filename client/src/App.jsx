@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { AlertTriangle, X } from 'lucide-react';
 import Navbar from './components/Navbar';
 import OverdueBanner from './components/OverdueBanner';
 import ScannerModal from './components/ScannerModal';
@@ -27,6 +28,7 @@ export default function App() {
   const [isStickerPrintOpen, setIsStickerPrintOpen] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [activeDeviceNumber, setActiveDeviceNumber] = useState('01');
+  const [scanAlert, setScanAlert] = useState(null); // { type: 'warning' | 'error', title, message }
 
   // Admin user
   const [adminUser, setAdminUser] = useState(() => {
@@ -53,21 +55,18 @@ export default function App() {
     }
   };
 
-  useEffect(() => {
-    loadData();
-
-    // Check if opened with URL query e.g. /?device=01 or /?borrow=01
-    const params = new URLSearchParams(window.location.search);
-    const devParam = params.get('device') || params.get('borrow');
-    if (devParam) {
-      handleDeviceSelectForBorrow(devParam);
-    }
-  }, []);
-
   const handleDeviceSelectForBorrow = (devNum = '01') => {
+    setScanAlert(null);
     const padded = String(devNum).padStart(2, '0');
     setActiveDeviceNumber(padded);
     setIsBorrowOpen(true);
+  };
+
+  const openReturnModalDirect = (devNum = '01') => {
+    setScanAlert(null);
+    const padded = String(devNum).padStart(2, '0');
+    setActiveDeviceNumber(padded);
+    setIsReturnOpen(true);
   };
 
   const handleDeviceSelectForReturn = (devNum = '01') => {
@@ -75,34 +74,57 @@ export default function App() {
       setIsLoginOpen(true);
       return;
     }
-    const padded = String(devNum).padStart(2, '0');
-    setActiveDeviceNumber(padded);
-    setIsReturnOpen(true);
+    openReturnModalDirect(devNum);
+  };
+
+  // Shared scan handler for both URL QR links (/?device=XX) and in-app ScannerModal
+  const handleScannedDevice = async (scannedCode) => {
+    const cleanCode = String(scannedCode || '').trim();
+    if (!cleanCode) return;
+
+    setScanAlert(null);
+    try {
+      const res = await api.getNotebookByIdentifier(cleanCode);
+      const nb = res.data;
+
+      if (nb.status === 'borrowed') {
+        // Already borrowed -> open ReturnModal directly (admin login can be done inside modal)
+        openReturnModalDirect(nb.device_number);
+      } else if (nb.status === 'maintenance') {
+        setScanAlert({
+          type: 'warning',
+          title: `เครื่อง #${nb.device_number} (${nb.serial_number}) อยู่ระหว่างส่งซ่อม/ชำรุด`,
+          message: 'ไม่สามารถทำรายการยืมหรือรับคืนได้ในขณะนี้ กรุณาเลือกเครื่องอื่นหรือติดต่อผู้ดูแลระบบ'
+        });
+      } else {
+        handleDeviceSelectForBorrow(nb.device_number);
+      }
+    } catch (err) {
+      setScanAlert({
+        type: 'error',
+        title: `ไม่พบข้อมูลโน้ตบุ๊กสำหรับรหัส "${cleanCode}"`,
+        message: err.message || 'กรุณาตรวจสอบหมายเลขเครื่องหรือ Serial Number อีกครั้ง'
+      });
+    }
   };
 
   // Smart scanner handler
   const handleScanSuccess = async (scannedCode) => {
     setIsScannerOpen(false);
-    try {
-      // Lookup the scanned notebook
-      const res = await api.getNotebookByIdentifier(scannedCode);
-      const nb = res.data;
-      if (nb.status === 'borrowed') {
-        // If borrowed, open return modal (requires admin)
-        if (!adminUser) {
-          setIsLoginOpen(true);
-          return;
-        }
-        handleDeviceSelectForReturn(nb.device_number);
-      } else {
-        // If available, open borrow modal
-        handleDeviceSelectForBorrow(nb.device_number);
-      }
-    } catch (err) {
-      // Fallback: try opening borrow modal with raw input
-      handleDeviceSelectForBorrow(scannedCode);
-    }
+    await handleScannedDevice(scannedCode);
   };
+
+  useEffect(() => {
+    loadData();
+
+    // Check if opened with URL query e.g. /?device=01 or /?borrow=01
+    const params = new URLSearchParams(window.location.search);
+    const devParam = params.get('device') || params.get('borrow');
+    if (devParam) {
+      window.history.replaceState({}, '', window.location.pathname);
+      handleScannedDevice(devParam);
+    }
+  }, []);
 
   const handleLoginSuccess = (user) => {
     setAdminUser(user);
@@ -136,6 +158,38 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {scanAlert && (
+          <div
+            className={`mb-6 rounded-2xl p-4 border shadow-xs flex items-start justify-between gap-3 animate-in fade-in duration-200 ${
+              scanAlert.type === 'warning'
+                ? 'bg-amber-50 border-amber-200 text-amber-900'
+                : 'bg-rose-50 border-rose-200 text-rose-900'
+            }`}
+          >
+            <div className="flex items-start gap-3">
+              <div
+                className={`p-2 rounded-xl shrink-0 ${
+                  scanAlert.type === 'warning' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'
+                }`}
+              >
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-sm font-bold">{scanAlert.title}</h4>
+                <p className="text-xs mt-0.5 opacity-90">{scanAlert.message}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setScanAlert(null)}
+              className="p-1 rounded-lg hover:bg-black/5 transition cursor-pointer shrink-0"
+              title="ปิดการแจ้งเตือน"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
         {loading ? (
           <div className="flex flex-col items-center justify-center py-24 text-slate-400">
             <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mb-3"></div>
@@ -205,6 +259,10 @@ export default function App() {
         onClose={() => setIsBorrowOpen(false)}
         initialDeviceNumber={activeDeviceNumber}
         onBorrowSuccess={() => loadData()}
+        onSwitchToReturn={(devNum) => {
+          setIsBorrowOpen(false);
+          openReturnModalDirect(devNum);
+        }}
       />
 
       <ReturnModal

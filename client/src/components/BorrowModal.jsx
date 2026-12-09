@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Laptop, User, Building, Phone, Calendar, CheckCircle2, AlertTriangle, Sparkles, Camera, RefreshCw, Trash2, FileText, Image as ImageIcon } from 'lucide-react';
+import { X, Laptop, User, Building, Phone, Calendar, CheckCircle2, AlertTriangle, Camera, RefreshCw, Trash2, ArrowUpRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { api } from '../utils/api';
 
-export default function BorrowModal({ isOpen, onClose, initialDeviceNumber = '', onBorrowSuccess }) {
+export default function BorrowModal({ isOpen, onClose, initialDeviceNumber = '', onBorrowSuccess, onSwitchToReturn }) {
   const [deviceNumber, setDeviceNumber] = useState('');
   const [notebookInfo, setNotebookInfo] = useState(null);
   const [loadingInfo, setLoadingInfo] = useState(false);
@@ -292,10 +292,27 @@ export default function BorrowModal({ isOpen, onClose, initialDeviceNumber = '',
             )}
 
             {infoError && (
-              <p className="text-xs text-rose-600 flex items-center gap-1 font-medium">
-                <AlertTriangle className="w-3.5 h-3.5" />
-                {infoError}
-              </p>
+              notebookInfo && notebookInfo.status === 'borrowed' && onSwitchToReturn ? (
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <p className="text-xs text-amber-800 flex items-center gap-1.5 font-semibold">
+                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>{infoError}</span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onSwitchToReturn(notebookInfo.device_number)}
+                    className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1 shadow-2xs transition cursor-pointer shrink-0"
+                  >
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    <span>สลับไปหน้ารับคืนเครื่องนี้</span>
+                  </button>
+                </div>
+              ) : (
+                <p className="text-xs text-rose-600 flex items-center gap-1 font-medium">
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  {infoError}
+                </p>
+              )
             )}
           </div>
 

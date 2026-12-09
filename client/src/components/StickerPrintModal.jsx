@@ -221,7 +221,7 @@ export default function StickerPrintModal({ isOpen, onClose, notebooks = [] }) {
                       includeMargin={false}
                     />
                     <span className="text-[8px] font-semibold text-indigo-700 mt-1">
-                      สแกนเพื่อยืม
+                      สแกนยืม / คืน
                     </span>
                   </div>
                 </div>

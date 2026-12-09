@@ -85,9 +85,9 @@ export default function ScannerModal({ isOpen, onClose, onScanSuccess }) {
   const handleDetected = (rawText) => {
     let cleanCode = rawText.trim();
     
-    // Check if QR code is a URL (e.g., http://.../?device=01 or /borrow/01)
-    if (cleanCode.includes('device=')) {
-      const match = cleanCode.match(/device=([A-Za-z0-9_-]+)/);
+    // Check if QR code is a URL (e.g., http://.../?device=01 or /?borrow=01)
+    if (cleanCode.includes('device=') || cleanCode.includes('borrow=')) {
+      const match = cleanCode.match(/(?:device|borrow)=([A-Za-z0-9_-]+)/);
       if (match && match[1]) cleanCode = match[1];
     } else if (cleanCode.startsWith('NB-') || cleanCode.startsWith('nb-')) {
       cleanCode = cleanCode.substring(3);

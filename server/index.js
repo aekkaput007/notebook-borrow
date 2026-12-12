@@ -1,8 +1,10 @@
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const express = require('express');
 const cors = require('cors');
-const path = require('path');
 const fs = require('fs');
 const { initDB, all, get, run } = require('./db');
+const { syncToGoogleSheet } = require('./googleSheetSync');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -246,10 +248,13 @@ app.post('/api/borrow', (req, res) => {
     );
 
     const record = get('SELECT * FROM borrow_records WHERE id = ?', [result.lastInsertRowid]);
+    const enriched = enrichRecord(record);
+    syncToGoogleSheet('borrow', enriched);
+
     res.status(201).json({
       success: true,
       message: `บันทึกการยืมโน้ตบุ๊กหมายเลข ${notebook.device_number} เรียบร้อยแล้ว`,
-      data: enrichRecord(record)
+      data: enriched
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -327,10 +332,13 @@ app.post('/api/return', (req, res) => {
     );
 
     const updatedRecord = get('SELECT * FROM borrow_records WHERE id = ?', [record.id]);
+    const enriched = enrichRecord(updatedRecord);
+    syncToGoogleSheet('return', enriched);
+
     res.json({
       success: true,
       message: `รับคืนโน้ตบุ๊กหมายเลข ${record.device_number} (${record.serial_number}) เรียบร้อยแล้ว (ดำเนินการโดย ${admin.full_name})`,
-      data: enrichRecord(updatedRecord)
+      data: enriched
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
